@@ -30,14 +30,15 @@ jobs:
         with:
           path: |
             ~/.buildozer
-            .buildozer
-          key: buildozer-${{ hashFiles('buildozer.spec') }}
+            phone/.buildozer
+          key: buildozer-${{ hashFiles('phone/buildozer.spec') }}
 
       - name: Build APK
+        working-directory: phone
         run: buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: StudySystem-apk
-          path: bin/*.apk
+          path: phone/bin/*.apk
