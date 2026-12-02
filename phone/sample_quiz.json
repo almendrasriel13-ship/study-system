@@ -1,0 +1,17 @@
+[
+  {
+    "stem": "What is the unit of electrical resistance?",
+    "choices": {"A": "Volt", "B": "Ohm", "C": "Ampere", "D": "Watt"},
+    "correct": "B"
+  },
+  {
+    "stem": "A 12 V source drives 3 A through a resistor. What is the resistance?",
+    "choices": {"A": "36 ohms", "B": "9 ohms", "C": "4 ohms", "D": "0.25 ohms"},
+    "correct": "C"
+  },
+  {
+    "stem": "Kirchhoff's Voltage Law states that the algebraic sum of voltages around any closed loop is:",
+    "choices": {"A": "Equal to the source current", "B": "Zero", "C": "Infinite", "D": "Equal to total resistance"},
+    "correct": "B"
+  }
+]
