@@ -68,6 +68,9 @@ class RecallListPage(Page):
         pic.bind(on_release=lambda *_: ask_text("New picture set", "", lambda n: self._new(n, "picture")))
         row.add_widget(w); row.add_widget(pic)
         self.body.add_widget(row)
+        imp = GlowButton("+ IMPORT SET (.json)", size=13)
+        imp.bind(on_release=lambda *_: pick_file(self._imported, ["*.json"], "JSON"))
+        self.body.add_widget(imp)
         sv, self.list = _scroll_list()
         self.body.add_widget(sv)
 
@@ -100,6 +103,7 @@ class RecallListPage(Page):
             n = s["name"]
             for label, fn, col in (("STUDY", lambda n=n: app.open_study(self.subject, self.topic_name, n), AMBER_BRIGHT),
                                    ("EDIT", lambda n=n: app.open_recall_edit(self.subject, self.topic_name, n), AMBER_BRIGHT),
+                                   ("EXPORT", lambda n=n: self._export(n), AMBER_BRIGHT),
                                    ("NAME", lambda n=n: ask_text("Rename set", n, lambda x, n=n: self._rename(n, x)), AMBER_BRIGHT),
                                    ("DEL", lambda n=n: confirm("Delete set?", "'%s' and its cards will be removed." % n, lambda n=n: self._del(n)), RED)):
                 b = GlowButton(label, size=11, color=col, height=dp(40))
@@ -107,6 +111,20 @@ class RecallListPage(Page):
                 row.add_widget(b)
             card.add_widget(row)
             self.list.add_widget(card)
+
+    def _imported(self, path):
+        name, err = rs.import_file(self.subject, self.topic_name, path)
+        if err:
+            toast("IMPORT FAILED", [err], color=RED, sound=sfx.wrong)
+        else:
+            sfx.correct(); self.rebuild()
+
+    def _export(self, name):
+        try:
+            toast("EXPORTED", ["Saved to:", rs.export_set(self.subject, self.topic_name, name)],
+                  color=SUB, sound=sfx.correct)
+        except Exception as e:
+            toast("EXPORT FAILED", [str(e)], color=RED, sound=sfx.wrong)
 
     def _new(self, name, typ):
         if rs.create(self.subject, self.topic_name, name, typ) is None:
