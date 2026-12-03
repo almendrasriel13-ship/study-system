@@ -161,6 +161,18 @@ class StudyApp(App):
             toast("WELCOME BACK", ["Inactive for %d day(s)" % days, "Lost %d XP" % lost],
                   color=RED, sound=sfx.wrong)
 
+    def on_pause(self):
+        return True  # keep the app alive in the background
+
+    def on_resume(self):
+        """Coming back to the app: land on the home page, unless we are just
+        returning from the phone's file picker (import) - then stay put."""
+        import time
+        if time.time() - getattr(self, "picker_at", 0) < 180:
+            return
+        if self.sm.current != "dash":
+            self.go("dash")
+
     def go(self, name, direction="forward"):
         self.sm.current = name
 
