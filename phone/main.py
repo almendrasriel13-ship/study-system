@@ -125,6 +125,14 @@ class TopicPage(Page):
 
 class StudyApp(App):
     title = "Study System"
+    use_kivy_settings = False
+
+    def open_settings(self, *args):
+        """Kivy's built-in settings panel popped over the UI (menu key / F1). Disabled."""
+        return False
+
+    def display_settings(self, settings):
+        return False
 
     BUILD = "stage3-c"
 
@@ -190,6 +198,8 @@ class StudyApp(App):
               sound=sfx.levelup if up else sfx.correct)
 
     def _key(self, win, key, *a):
+        if key in (282, 1000):  # menu key / F1: would open Kivy settings
+            return True
         if key == 27:  # Android back button / Esc
             back = {"subject": "dash", "topic": "subject", "recall_list": "topic", "recall_edit": "recall_list", "recall_study": "recall_list", "practice_list": "topic", "practice_quiz": "practice_list"}.get(self.sm.current)
             if back:
