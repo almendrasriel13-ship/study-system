@@ -12,7 +12,8 @@ from kivy.uix.modalview import ModalView
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.widget import Widget
 
-import recall_store as rs, sfx, xp_logic
+import recall_store as rs, sfx, theme, xp_logic
+from kivy.clock import Clock
 from theme import Txt, Panel, GlowButton, TEXT, AMBER, AMBER_BRIGHT, SUB, GREEN, RED
 from widgets import Page, ask_text, confirm, toast, ask_fields
 
@@ -39,7 +40,8 @@ def pick_file(on_pick, patterns, label="Files"):
     try:
         from plyer import filechooser
         filechooser.open_file(filters=[[label] + list(patterns)],
-                              on_selection=lambda sel: sel and on_pick(sel[0]))
+                              on_selection=lambda sel: sel and Clock.schedule_once(
+                                  lambda dt: on_pick(sel[0]), 0))  # back on the UI thread
         return
     except Exception:
         pass
@@ -165,7 +167,7 @@ class RecallEditPage(Page):
             h = dp(150) if pic else dp(110)
             p = Panel(orientation="vertical", size_hint_y=None, height=h,
                       padding=[dp(18), dp(14)], spacing=dp(4))
-            p.add_widget(Txt(bold=True, color=AMBER_BRIGHT, size=14, text=c["title"],
+            p.add_widget(Txt(color=AMBER_BRIGHT, size=14, text=c["title"], font_name=theme.CONTENT_FONT,
                              size_hint_y=None, height=dp(22), shorten=True))
             if pic:
                 ip = rs.image_path(self.subject, self.t, c.get("image", ""))
@@ -174,7 +176,7 @@ class RecallEditPage(Page):
                 else:
                     p.add_widget(Txt(color=RED, size=11, text="(image missing)"))
             else:
-                p.add_widget(Txt(color=TEXT, size=12, text=c.get("text", "")[:80], max_lines=2))
+                p.add_widget(Txt(color=TEXT, size=12, text=c.get("text", "")[:80], max_lines=2, font_name=theme.CONTENT_FONT))
             row = BoxLayout(size_hint_y=None, height=dp(34), spacing=dp(6))
             e, d = GlowButton("EDIT", size=11, height=dp(34)), GlowButton("DEL", size=11, height=dp(34), color=RED)
             e.bind(on_release=lambda _b, i=i: self.edit_card(i))
@@ -225,7 +227,7 @@ class RecallStudyPage(Page):
         self.counter = Txt(color=SUB, size=12, halign="center", size_hint_y=None, height=dp(22))
         self.body.add_widget(self.counter)
         self.card = Panel(orientation="vertical", padding=[dp(26)] * 4)
-        self.face = Txt(bold=True, color=AMBER_BRIGHT, size=20, halign="center", valign="middle")
+        self.face = Txt(color=AMBER_BRIGHT, size=20, halign="center", valign="middle", font_name=theme.CONTENT_FONT)
         self.pic = Image(fit_mode="contain")
         self.hint = Txt(color=SUB, size=11, halign="center", size_hint_y=None, height=dp(20),
                         text="tap card to flip")

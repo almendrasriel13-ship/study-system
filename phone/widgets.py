@@ -12,7 +12,7 @@ from theme import Txt, Panel, GlowButton, TEXT, AMBER, SUB, RED, NAVY
 
 def _ti(text, multiline=False, h=44):
     return TextInput(text=text, multiline=multiline, size_hint_y=None, height=dp(h),
-                     font_name=theme.FONT, font_size=sp(15), foreground_color=TEXT,
+                     font_name=theme.CONTENT_FONT, font_size=sp(15), foreground_color=TEXT,
                      background_color=NAVY, cursor_color=AMBER, padding=[dp(10)] * 4)
 
 

@@ -119,7 +119,8 @@ class ChoiceButton(GlowButton):
     """Answer button that wraps long text and can show right/wrong state."""
     def __init__(self, letter, text, **kw):
         super().__init__("%s.  %s" % (letter, text), size=14, halign="left",
-                         padding=[dp(14), dp(10)], color=TEXT, **kw)
+                         padding=[dp(14), dp(10)], color=TEXT,
+                         font_name=theme.CONTENT_FONT, **kw)
         self.locked = False
         self.bind(width=lambda w, v: setattr(w, "text_size", (v - dp(28), None)),
                   texture_size=lambda w, ts: setattr(w, "height", max(dp(52), ts[1] + dp(24))))
@@ -195,7 +196,7 @@ class QuizPage(Page):
         self.col.clear_widgets()
         self.counter.text = "Question %d / %d" % (self.i + 1, len(self.qs))
         stem = Panel(orientation="vertical", size_hint_y=None, padding=[dp(20), dp(18)])
-        lbl = wrapped(q["stem"], color=AMBER_BRIGHT, size=15, bold=True)
+        lbl = wrapped(q["stem"], color=AMBER_BRIGHT, size=15, font_name=theme.CONTENT_FONT)
         stem.add_widget(lbl)
         lbl.bind(height=lambda w, h: setattr(stem, "height", h + dp(40)))
         stem.height = dp(80)

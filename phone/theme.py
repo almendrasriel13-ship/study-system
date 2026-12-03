@@ -31,6 +31,8 @@ GREEN = rgb(127, 224, 160)
 RED = rgb(255, 106, 106)
 
 FONT = "RobotoMono-Regular"
+# Content font: has superscripts/subscripts, Greek letters and math symbols
+CONTENT_FONT = A("DejaVuSans.ttf")
 FONT_BOLD = "Roboto-Bold"
 
 

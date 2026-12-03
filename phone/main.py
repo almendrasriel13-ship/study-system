@@ -1,6 +1,7 @@
 """Study System (phone): Dashboard -> Subject -> Topic -> Practice / Recall."""
 import os
 from kivy.app import App
+from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.metrics import dp, sp
 from kivy.uix.boxlayout import BoxLayout
@@ -168,10 +169,19 @@ class StudyApp(App):
         """Coming back to the app: land on the home page, unless we are just
         returning from the phone's file picker (import) - then stay put."""
         import time
+        Clock.schedule_once(self._redraw, .15)  # avoid a black screen after returning
+        Clock.schedule_once(self._redraw, .6)
         if time.time() - getattr(self, "picker_at", 0) < 180:
             return
         if self.sm.current != "dash":
             self.go("dash")
+
+    def _redraw(self, dt):
+        try:
+            Window.canvas.ask_update()
+            self.sm.canvas.ask_update()
+        except Exception:
+            pass
 
     def go(self, name, direction="forward"):
         self.sm.current = name
