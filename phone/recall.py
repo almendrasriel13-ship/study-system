@@ -34,6 +34,8 @@ def pick_image(on_pick):
 
 def pick_file(on_pick, patterns, label="Files"):
     """Android: system picker via plyer if present. Otherwise Kivy file browser."""
+    import time
+    App.get_running_app().picker_at = time.time()  # so on_resume doesn't jump home
     try:
         from plyer import filechooser
         filechooser.open_file(filters=[[label] + list(patterns)],
