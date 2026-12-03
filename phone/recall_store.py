@@ -95,3 +95,107 @@ def import_image(subject, topic, src):
 
 def image_path(subject, topic, fn):
     return os.path.join(_dir(subject, topic), "images", fn)
+
+
+# ---------------- JSON import / export ----------------
+import base64
+
+
+def validate(raw):
+    """-> (type, cards, error). Accepts {"type":..,"cards":[..]} or a bare list.
+    worded card : {"title","text"}
+    picture card: {"title","image_b64","ext"}  (image embedded so one file carries everything)"""
+    typ = None
+    if isinstance(raw, dict):
+        typ = raw.get("type")
+        raw = raw.get("cards")
+    if not isinstance(raw, list) or not raw:
+        return None, None, "File must contain a list of cards."
+    if typ not in ("worded", "picture"):
+        typ = "picture" if any(isinstance(c, dict) and (c.get("image_b64") or c.get("image")) for c in raw) else "worded"
+    cards = []
+    for i, c in enumerate(raw, 1):
+        if not isinstance(c, dict) or not str(c.get("title", "")).strip():
+            return None, None, "Card %d has no 'title'." % i
+        title = str(c["title"]).strip()
+        if typ == "worded":
+            text = str(c.get("text", c.get("definition", ""))).strip()
+            if not text:
+                return None, None, "Card %d has no 'text'." % i
+            cards.append({"title": title, "text": text})
+        else:
+            if not c.get("image_b64"):
+                return None, None, ("Card %d has no embedded 'image_b64'. Picture sets must be "
+                                    "exported from this app (images are stored inside the file)." % i)
+            cards.append({"title": title, "image_b64": c["image_b64"], "ext": str(c.get("ext", ".png"))})
+    return typ, cards, None
+
+
+def import_file(subject, topic, src):
+    """-> (name, error)"""
+    try:
+        with open(src, encoding="utf-8-sig") as f:
+            raw = json.load(f)
+    except Exception as e:
+        return None, "Not a valid JSON file (%s)." % type(e).__name__
+    typ, cards, err = validate(raw)
+    if err:
+        return None, err
+    d = _dir(subject, topic)
+    out = []
+    for c in cards:
+        if typ == "worded":
+            out.append(c)
+        else:
+            try:
+                data = base64.b64decode(c["image_b64"])
+            except Exception:
+                return None, "A picture could not be decoded."
+            ext = c["ext"] if c["ext"].startswith(".") else "." + c["ext"]
+            fn = "img_%d_%d%s" % (int(time.time() * 1000), len(out), ext)
+            with open(os.path.join(d, "images", fn), "wb") as f:
+                f.write(data)
+            out.append({"title": c["title"], "image": fn})
+    base = os.path.splitext(os.path.basename(src))[0].strip() or "Set"
+    name, k = base, 2
+    while os.path.exists(os.path.join(d, name + ".json")):
+        name = "%s (%d)" % (base, k); k += 1
+    save(subject, topic, name, {"type": typ, "cards": out})
+    return name, None
+
+
+def _export_dir():
+    for p in ("/storage/emulated/0/Download", os.path.expanduser("~/Downloads")):
+        if os.path.isdir(p):
+            return p
+    p = os.path.expanduser("~/StudySystem_exports")
+    os.makedirs(p, exist_ok=True)
+    return p
+
+
+def export_set(subject, topic, name):
+    """Writes <name>.json (pictures embedded as base64). Returns path."""
+    s = load(subject, topic, name)
+    cards = []
+    for c in s["cards"]:
+        if s["type"] == "picture":
+            p = image_path(subject, topic, c.get("image", ""))
+            try:
+                with open(p, "rb") as f:
+                    b64 = base64.b64encode(f.read()).decode("ascii")
+            except OSError:
+                continue
+            cards.append({"title": c["title"], "image_b64": b64,
+                          "ext": os.path.splitext(p)[1] or ".png"})
+        else:
+            cards.append({"title": c["title"], "text": c.get("text", "")})
+    data = {"type": s["type"], "cards": cards}
+    try:
+        dst = os.path.join(_export_dir(), name + ".json")
+        _rw(dst, write=data)
+    except Exception:
+        out = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_dir(subject, topic)))), "exports")
+        os.makedirs(out, exist_ok=True)
+        dst = os.path.join(out, name + ".json")
+        _rw(dst, write=data)
+    return dst
