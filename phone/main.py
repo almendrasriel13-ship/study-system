@@ -113,7 +113,7 @@ class TopicPage(Page):
         super().__init__("", back="subject", name="topic", **kw)
         self.body.add_widget(Txt(color=SUB, size=12, text="Pick a tool for this topic",
                                  size_hint_y=None, height=dp(28)))
-        for label, key in (("PRACTICE", "practice"), ("RECALL", "recall")):
+        for label, key in (("NOTES", "notes"), ("PRACTICE", "practice"), ("RECALL", "recall")):
             b = GlowButton(label, size=18, height=dp(78))
             b.bind(on_release=lambda _b, k=key: App.get_running_app().open_tool(k))
             self.body.add_widget(b)
@@ -146,6 +146,10 @@ class StudyApp(App):
         self.dash, self.subj, self.topic = Dashboard(), SubjectPage(), TopicPage()
         from recall import RecallListPage, RecallEditPage, RecallStudyPage
         from practice import PracticeListPage, QuizPage
+        from notes import NotesListPage, NotesViewerPage
+        self.notes_list, self.notes_view = NotesListPage(), NotesViewerPage()
+        for s in (self.notes_list, self.notes_view):
+            self.sm.add_widget(s)
         self.practice_list, self.quiz = PracticeListPage(), QuizPage()
         for s in (self.practice_list, self.quiz):
             self.sm.add_widget(s)
@@ -197,8 +201,13 @@ class StudyApp(App):
         s, t = self.cur_subject, self.cur_topic
         if key == "recall":
             self.recall_list.set_topic(s, t); self.go("recall_list")
+        elif key == "notes":
+            self.notes_list.set_topic(s, t); self.go("notes_list")
         elif key == "practice":
             self.practice_list.set_topic(s, t); self.go("practice_list")
+
+    def open_note(self, fn):
+        self.notes_view.open_file(self.cur_subject, self.cur_topic, fn); self.go("notes_view")
 
     def open_quiz(self, s, t, n, secs):
         self.quiz.start(s, t, n, secs); self.go("practice_quiz")
@@ -223,7 +232,7 @@ class StudyApp(App):
         if key in (282, 1000):  # menu key / F1: would open Kivy settings
             return True
         if key == 27:  # Android back button / Esc
-            back = {"subject": "dash", "topic": "subject", "recall_list": "topic", "recall_edit": "recall_list", "recall_study": "recall_list", "practice_list": "topic", "practice_quiz": "practice_list"}.get(self.sm.current)
+            back = {"subject": "dash", "topic": "subject", "recall_list": "topic", "recall_edit": "recall_list", "recall_study": "recall_list", "practice_list": "topic", "practice_quiz": "practice_list", "notes_list": "topic", "notes_view": "notes_list"}.get(self.sm.current)
             if back:
                 self.go(back); return True
         return False
