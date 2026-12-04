@@ -101,10 +101,11 @@ class RecallListPage(Page):
             tag = "PICTURE" if s["type"] == "picture" else "WORDED"
             card.add_widget(Txt(bold=True, color=AMBER_BRIGHT, size=15, text=s["name"],
                                 size_hint_y=None, height=dp(22)))
-            card.add_widget(Txt(color=SUB, size=11, size_hint_y=None, height=dp(16),
-                                text="%s | %d cards | studied %dx%s" % (
+            stars = ("  " + "\u2605" * s["best_stars"] + "\u2606" * (3 - s["best_stars"])) if s.get("best_stars") else ""
+            card.add_widget(Txt(color=SUB, size=11, size_hint_y=None, height=dp(16), font_name=theme.CONTENT_FONT,
+                                text="%s | %d cards | studied %dx%s%s" % (
                                     tag, s["count"], s["studied"],
-                                    (" | best %d" % s["best_game"]) if s.get("best_game") else "")))
+                                    (" | best %d" % s["best_game"]) if s.get("best_game") else "", stars)))
             row = BoxLayout(spacing=dp(6))
             row2 = BoxLayout(spacing=dp(6))
             n = s["name"]

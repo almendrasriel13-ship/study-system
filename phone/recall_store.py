@@ -34,7 +34,8 @@ def list_sets(subject, topic):
             st = stats(subject, topic, name)
             out.append({"name": name, "type": s["type"], "count": len(s["cards"]),
                         "studied": st.get("times_studied", 0),
-                        "best_game": st.get("best_game")})
+                        "best_game": st.get("best_game"),
+                        "best_stars": st.get("best_stars", 0)})
     return out
 
 
@@ -51,10 +52,11 @@ def stats(subject, topic, name):
     return _rw(os.path.join(_dir(subject, topic), name + ".stats.json"), {"times_studied": 0})
 
 
-def record_game(subject, topic, name, score):
+def record_game(subject, topic, name, score, stars=0):
     st = stats(subject, topic, name)
     st["games_played"] = st.get("games_played", 0) + 1
     st["best_game"] = max(st.get("best_game", 0), score)
+    st["best_stars"] = max(st.get("best_stars", 0), stars)
     _rw(os.path.join(_dir(subject, topic), name + ".stats.json"), write=st)
 
 

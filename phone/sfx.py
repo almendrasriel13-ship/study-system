@@ -19,10 +19,14 @@ def _get(name):
     return _cache[name]
 
 
-def play(name):
+def play(name, pitch=1.0):
     s = _get(name)
     if s:
         s.stop()
+        try:
+            s.pitch = pitch   # SDL2 audio only; ignored elsewhere
+        except Exception:
+            pass
         s.play()
 
 
