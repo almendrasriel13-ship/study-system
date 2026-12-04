@@ -33,7 +33,8 @@ def list_sets(subject, topic):
             s = load(subject, topic, name)
             st = stats(subject, topic, name)
             out.append({"name": name, "type": s["type"], "count": len(s["cards"]),
-                        "studied": st.get("times_studied", 0)})
+                        "studied": st.get("times_studied", 0),
+                        "best_game": st.get("best_game")})
     return out
 
 
@@ -48,6 +49,13 @@ def save(subject, topic, name, data):
 
 def stats(subject, topic, name):
     return _rw(os.path.join(_dir(subject, topic), name + ".stats.json"), {"times_studied": 0})
+
+
+def record_game(subject, topic, name, score):
+    st = stats(subject, topic, name)
+    st["games_played"] = st.get("games_played", 0) + 1
+    st["best_game"] = max(st.get("best_game", 0), score)
+    _rw(os.path.join(_dir(subject, topic), name + ".stats.json"), write=st)
 
 
 def mark_studied(subject, topic, name):

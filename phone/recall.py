@@ -96,25 +96,35 @@ class RecallListPage(Page):
                                      text="No flashcard sets yet.\nCreate a worded or picture set."))
         app = App.get_running_app()
         for s in sets:
-            card = Panel(orientation="vertical", size_hint_y=None, height=dp(130),
+            card = Panel(orientation="vertical", size_hint_y=None, height=dp(176),
                          padding=[dp(18), dp(14)], spacing=dp(6))
             tag = "PICTURE" if s["type"] == "picture" else "WORDED"
             card.add_widget(Txt(bold=True, color=AMBER_BRIGHT, size=15, text=s["name"],
                                 size_hint_y=None, height=dp(22)))
             card.add_widget(Txt(color=SUB, size=11, size_hint_y=None, height=dp(16),
-                                text="%s  |  %d cards  |  studied %dx" % (tag, s["count"], s["studied"])))
+                                text="%s | %d cards | studied %dx%s" % (
+                                    tag, s["count"], s["studied"],
+                                    (" | best %d" % s["best_game"]) if s.get("best_game") else "")))
             row = BoxLayout(spacing=dp(6))
+            row2 = BoxLayout(spacing=dp(6))
             n = s["name"]
             for label, fn, col in (("STUDY", lambda n=n: app.open_study(self.subject, self.topic_name, n), AMBER_BRIGHT),
+                                   ("PLAY", lambda n=n: self._play(n), GREEN),
                                    ("EDIT", lambda n=n: app.open_recall_edit(self.subject, self.topic_name, n), AMBER_BRIGHT),
                                    ("EXPORT", lambda n=n: self._export(n), AMBER_BRIGHT),
                                    ("NAME", lambda n=n: ask_text("Rename set", n, lambda x, n=n: self._rename(n, x)), AMBER_BRIGHT),
                                    ("DEL", lambda n=n: confirm("Delete set?", "'%s' and its cards will be removed." % n, lambda n=n: self._del(n)), RED)):
                 b = GlowButton(label, size=11, color=col, height=dp(40))
                 b.bind(on_release=lambda _b, fn=fn: fn())
-                row.add_widget(b)
+                (row if label in ("STUDY", "PLAY") else row2).add_widget(b)
             card.add_widget(row)
+            card.add_widget(row2)
             self.list.add_widget(card)
+
+    def _play(self, name):
+        if len(rs.load(self.subject, self.topic_name, name)["cards"]) < 2:
+            toast("NEED MORE CARDS", ["Add at least 2 cards to play."], color=RED, sound=sfx.wrong); return
+        App.get_running_app().open_game(self.subject, self.topic_name, name)
 
     def _imported(self, path):
         name, err = rs.import_file(self.subject, self.topic_name, path)
